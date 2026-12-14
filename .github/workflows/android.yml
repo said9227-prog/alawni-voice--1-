@@ -43,20 +43,16 @@ jobs:
           fi
           echo "Using sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          PACKAGE_LIST="$("$SDKMANAGER" --list --channel=0)"
-          if grep -Fq 'platforms;android-36-ext1' <<< "$PACKAGE_LIST"; then
-            ANDROID_PLATFORM='platforms;android-36-ext1'
-          else
-            ANDROID_PLATFORM='platforms;android-36'
-          fi
-          echo "Installing $ANDROID_PLATFORM and Android build tools"
-          yes | "$SDKMANAGER" --install \
-            "$ANDROID_PLATFORM" \
+          echo "Installing stable Android API 36 platform and build tools"
+          "$SDKMANAGER" --install \
+            'platforms;android-36' \
             'platform-tools' \
             'build-tools;36.0.0'
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
           test -d "$ANDROID_HOME/platforms/android-36"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
 
       - name: Download Sherpa-ONNX Android AAR (v1.12.32)
         shell: bash
