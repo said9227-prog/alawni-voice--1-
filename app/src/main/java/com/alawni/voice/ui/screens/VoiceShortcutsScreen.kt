@@ -375,8 +375,9 @@ fun VoiceShortcutsScreen(
               OutlinedTextField(
                 value = phraseInput,
                 onValueChange = { phraseInput = it },
-                label = { Text("الكلمة / العبارة") },
-                placeholder = { Text("camera / open WhatsApp") },
+                label = { Text("الأوامر البديلة") },
+                placeholder = { Text("camera, cam, ca") },
+                supportingText = { Text("اكتب أكثر من كلمة لنفس التطبيق وافصل بينها بفاصلة: camera, cam, ca") },
                 singleLine = true,
                 modifier = Modifier
                   .weight(1.05f)
