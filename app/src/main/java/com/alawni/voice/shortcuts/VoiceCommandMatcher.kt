@@ -88,6 +88,17 @@ object VoiceCommandMatcher {
     return bestMatch
   }
 
+  /** Exact standalone commands that leave the foreground app and return to the launcher. */
+  fun isCloseCommand(spokenText: String): Boolean {
+    val normalized = normalize(spokenText)
+    return normalized in setOf(
+      "close", "close app", "close this app", "close application",
+      "exit", "exit app", "go home", "home", "back",
+      "اغلق", "أغلق", "اغلق التطبيق", "أغلق التطبيق",
+      "اقفل", "اقفل التطبيق", "اخرج", "خروج",
+    )
+  }
+
   internal fun normalize(raw: String): String {
     val noPunct = PUNCTUATION_REGEX.replace(raw.lowercase(Locale.ROOT), " ")
     return MULTI_SPACE_REGEX.replace(noPunct, " ").trim()
