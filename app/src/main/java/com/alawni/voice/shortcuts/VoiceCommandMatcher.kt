@@ -45,7 +45,14 @@ object VoiceCommandMatcher {
 
     var bestMatch: CommandMatchResult? = null
 
-    for (shortcut in shortcuts) {
+    val expandedShortcuts = shortcuts.flatMap { shortcut ->
+      shortcut.phrase.split(Regex("[,;|\\n]+"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { alias -> shortcut.copy(phrase = alias) }
+    }
+
+    for (shortcut in expandedShortcuts) {
       val targetClean = normalize(shortcut.phrase)
       if (targetClean.isBlank()) continue
       val targetStripped = stripCommandPrefix(targetClean)
