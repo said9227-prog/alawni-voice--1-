@@ -69,6 +69,7 @@ fun ModelsManagerScreen(
   onDelete: (String) -> Unit,
   onRedownload: (String) -> Unit,
   onSetDefaultAndActivate: (String) -> Unit,
+  onImportPackage: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
@@ -86,6 +87,20 @@ fun ModelsManagerScreen(
         Text(
           text = "يتم تنزيل النماذج مرة واحدة عبر HTTPS والتحقق من سلامتها بـ SHA-256، ثم تعمل محلياً دون إنترنت.",
           style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(
+          onClick = onImportPackage,
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(14.dp),
+        ) {
+          Icon(Icons.Rounded.Download, contentDescription = null)
+          Spacer(modifier = Modifier.width(8.dp))
+          Text("استيراد حزمة لغة من الهاتف")
+        }
+        Text(
+          text = "تُحفظ نسخ الحزم في Download/Alawni Voice/Model Packages لتبقى بعد تحديث التطبيق. يمكنك استيراد ملف TAR.BZ2 من الهاتف متى شئت.",
+          style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!isOnline) {

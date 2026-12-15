@@ -1,5 +1,7 @@
 package com.alawni.voice.downloader
 
+import android.net.Uri
+
 import com.alawni.voice.models.InstalledModelManifest
 import com.alawni.voice.models.ModelCatalogRepository
 import com.alawni.voice.models.ModelDownloadState
@@ -159,6 +161,88 @@ class ModelDownloadManager(
       throw e
     } catch (e: Exception) {
       Result.failure(e)
+    }
+  }
+
+
+  suspend fun importPackage(uri: Uri): Result<String> = withContext(ioDispatcher) {
+    var archiveFile: File? = null
+    var importingModelId: String? = null
+    try {
+      val displayName = catalogRepository.getImportedDisplayName(uri)
+        ?: throw IllegalArgumentException("تعذر قراءة اسم ملف الحزمة")
+      val catalog = catalogRepository.loadCatalog()
+      val spec = catalog.models.firstOrNull { model ->
+        displayName.equals(model.archiveFileName, ignoreCase = true) ||
+          displayName.startsWith(model.id, ignoreCase = true)
+      } ?: throw IllegalArgumentException("الحزمة غير معروفة. اختر ملف TAR.BZ2 الأصلي الذي نزّلته من العوني.")
+      importingModelId = spec.id
+      if (spec.isMultiFilePackage()) {
+        throw IllegalArgumentException("استيراد هذه الحزمة متعددة الملفات غير مدعوم حالياً؛ نزّلها من داخل التطبيق.")
+      }
+      val vadFile = catalogRepository.getVadFile(catalog.vadDependency)
+      if (spec.requiresVad && (!vadFile.exists() || vadFile.length() < 100_000L)) {
+        throw IllegalStateException("هذه الحزمة تحتاج Silero VAD. نزّل حزمة VAD أولاً من داخل التطبيق.")
+      }
+      archiveFile = File(catalogRepository.getDownloadsTempDir(), "${spec.id}_import.tar.bz2")
+      catalogRepository.copyImportedArchive(uri, archiveFile)
+      updateState(spec.id, ModelDownloadState.Verifying("جاري استيراد وفحص الحزمة..."))
+      val archiveSha256 = CryptoUtils.sha256(archiveFile)
+      val stagingDir = File(catalogRepository.getDownloadsTempDir(), "${spec.id}_import_staging")
+      if (stagingDir.exists()) stagingDir.deleteRecursively()
+      stagingDir.mkdirs()
+      TarBz2Extractor.extract(archiveFile, stagingDir)
+
+      val installDir = catalogRepository.getModelInstallDir(spec.id)
+      if (installDir.exists()) installDir.deleteRecursively()
+      if (!stagingDir.renameTo(installDir)) {
+        stagingDir.copyRecursively(installDir, overwrite = true)
+        stagingDir.deleteRecursively()
+      }
+
+      val fileChecksums = LinkedHashMap<String, String>()
+      val fileSizes = LinkedHashMap<String, Long>()
+      installDir.walkTopDown().filter { it.isFile }.forEach { file ->
+        val rel = file.relativeTo(installDir).path.replace(File.separatorChar, '/')
+        fileSizes[rel] = file.length()
+        if (file.name.endsWith(".onnx") || file.name.endsWith(".ort") ||
+          file.name.endsWith("tokens.txt") || file.name == "bpe.model"
+        ) fileChecksums[rel] = CryptoUtils.sha256(file)
+      }
+      catalogRepository.saveManifest(
+        InstalledModelManifest(
+          modelId = spec.id,
+          archiveSha256 = archiveSha256,
+          fileChecksums = fileChecksums,
+          fileSizes = fileSizes,
+          installedAtMillis = System.currentTimeMillis(),
+        ),
+      )
+      val verification = catalogRepository.resolveAndVerifyModel(
+        spec = spec,
+        vadSpec = catalog.vadDependency,
+        verifyChecksums = true,
+      )
+      if (verification.isFailure) {
+        catalogRepository.deleteModel(spec.id)
+        throw verification.exceptionOrNull() ?: IllegalStateException("فشل التحقق من ملفات النموذج")
+      }
+      catalogRepository.saveArchiveToDownloads(archiveFile, spec.archiveFileName)
+      updateState(
+        spec.id,
+        ModelDownloadState.Installed(
+          verifiedSha256 = archiveSha256,
+          totalSizeOnDiskBytes = catalogRepository.calculateInstallDiskSize(spec.id),
+        ),
+      )
+      Result.success(spec.id)
+    } catch (e: Exception) {
+      importingModelId?.let { id ->
+        updateState(id, ModelDownloadState.Failed(e.message ?: "فشل استيراد الحزمة", false))
+      }
+      Result.failure(e)
+    } finally {
+      archiveFile?.delete()
     }
   }
 
@@ -446,6 +530,7 @@ class ModelDownloadManager(
       return
     }
 
+    catalogRepository.saveArchiveToDownloads(partFile, spec.archiveFileName)
     partFile.delete()
     val totalDisk = catalogRepository.calculateInstallDiskSize(spec.id)
     updateState(

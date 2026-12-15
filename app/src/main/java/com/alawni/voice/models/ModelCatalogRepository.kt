@@ -1,6 +1,12 @@
 package com.alawni.voice.models
 
 import android.content.Context
+import android.content.ContentValues
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.OpenableColumns
 import com.alawni.voice.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -16,6 +22,53 @@ class ModelCatalogRepository(
 
   private val catalogAdapter = moshi.adapter(ModelsCatalogPayload::class.java)
   private val manifestAdapter = moshi.adapter(InstalledModelManifest::class.java)
+
+
+  fun saveArchiveToDownloads(source: File, displayName: String): Boolean {
+    if (!source.exists() || source.length() == 0L) return false
+    return runCatching {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val values = ContentValues().apply {
+          put(MediaStore.Downloads.DISPLAY_NAME, displayName)
+          put(MediaStore.Downloads.MIME_TYPE, "application/x-bzip2")
+          put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Alawni Voice/Model Packages")
+          put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+          ?: error("تعذر إنشاء ملف الحزمة في مجلد التنزيلات")
+        try {
+          context.contentResolver.openOutputStream(uri, "w")!!.use { output ->
+            source.inputStream().use { input -> input.copyTo(output) }
+          }
+          val ready = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+          context.contentResolver.update(uri, ready, null, null)
+        } catch (t: Throwable) {
+          context.contentResolver.delete(uri, null, null)
+          throw t
+        }
+      } else {
+        val folder = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Alawni Voice/Model Packages")
+          .apply { mkdirs() }
+        source.copyTo(File(folder, displayName), overwrite = true)
+      }
+      true
+    }.getOrDefault(false)
+  }
+
+  fun getImportedDisplayName(uri: Uri): String? =
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+      ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+  fun copyImportedArchive(uri: Uri, destination: File) {
+    destination.parentFile?.mkdirs()
+    context.contentResolver.openInputStream(uri)?.use { input ->
+      destination.outputStream().use { output -> input.copyTo(output) }
+    } ?: error("تعذر فتح ملف الحزمة المحدد")
+    if (destination.length() == 0L) {
+      destination.delete()
+      error("ملف الحزمة فارغ")
+    }
+  }
 
   fun loadCatalog(): ModelsCatalogPayload {
     val json = context.assets.open("models_catalog.json").bufferedReader().use { it.readText() }
