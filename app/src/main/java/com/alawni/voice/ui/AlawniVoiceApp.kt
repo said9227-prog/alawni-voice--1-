@@ -464,7 +464,7 @@ fun AlawniVoiceApp(
                   hasInstalledModel = hasInstalledModel,
                   onSelectLanguage = viewModel::selectLanguage,
                   onMicToggle = requestMicAndToggle,
-                  onStopAndSave = { viewModel.stopDictation() },
+                  onStopAndSave = { viewModel.stopDictation(saveToHistory = true) },
                   onCopy = { viewModel.copyText(transcript.fullText) },
                   onShare = { viewModel.shareText(context, transcript.fullText) },
                   onClear = viewModel::clearTranscript,

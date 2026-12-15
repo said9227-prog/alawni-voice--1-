@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -30,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,8 +79,6 @@ fun HomeDictationScreen(
   onOpenModels: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val scrollState = rememberScrollState()
-
   Column(
     modifier = modifier
       .fillMaxSize()
@@ -148,6 +145,7 @@ fun HomeDictationScreen(
             FilterChip(
               selected = selected,
               onClick = { onSelectLanguage(lang) },
+              enabled = engineLoadState != EngineLoadState.LOADING,
               label = {
                 Text(
                   text = lang.displayNameAr,
@@ -164,6 +162,31 @@ fun HomeDictationScreen(
                 .testTag("lang_chip_${lang.code}"),
             )
           }
+        }
+      }
+    }
+
+    if (engineLoadState == EngineLoadState.LOADING) {
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = "يرجى الانتظار… جارٍ تجهيز نموذج اللغة والتحقق من تحميله",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+          )
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          Text(
+            text = "لا تغلق التطبيق ولا تبدّل اللغة حتى يكتمل التحميل.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
@@ -261,55 +284,48 @@ fun HomeDictationScreen(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .weight(1f)
-            .verticalScroll(scrollState),
+            .weight(1f),
         ) {
           val isListening = micStatus == MicStatus.LISTENING
-          if (transcript.fullText.isBlank()) {
-            Text(
-              text = if (isListening) {
-                "تحدث الآن... ستظهر الكلمات مباشرة أثناء حديثك"
-              } else {
-                "اضغط على زر الميكروفون وابدأ التحدث بالعربية أو الإنجليزية أو الإندونيسية"
-              },
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-            )
-          } else if (isListening || transcript.partialText.isNotBlank()) {
-            val annotated = buildAnnotatedString {
-              if (transcript.committedText.isNotBlank()) {
-                withStyle(
-                  SpanStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Normal,
-                  )
-                ) {
-                  append(transcript.committedText)
+          if (isListening || transcript.partialText.isNotBlank()) {
+            if (transcript.fullText.isBlank()) {
+              Text(
+                text = "تحدث الآن... ستظهر الكلمات مباشرة أثناء حديثك",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+              )
+            } else {
+              val annotated = buildAnnotatedString {
+                if (transcript.committedText.isNotBlank()) {
+                  withStyle(
+                    SpanStyle(
+                      color = MaterialTheme.colorScheme.onSurface,
+                      fontWeight = FontWeight.Normal,
+                    )
+                  ) { append(transcript.committedText) }
+                }
+                if (transcript.partialText.isNotBlank()) {
+                  if (transcript.committedText.isNotBlank()) append(" ")
+                  withStyle(
+                    SpanStyle(
+                      color = MaterialTheme.colorScheme.primary,
+                      fontStyle = FontStyle.Italic,
+                      fontWeight = FontWeight.Medium,
+                      background = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    )
+                  ) { append(transcript.partialText) }
                 }
               }
-              if (transcript.partialText.isNotBlank()) {
-                if (transcript.committedText.isNotBlank()) append(" ")
-                withStyle(
-                  SpanStyle(
-                    color = MaterialTheme.colorScheme.primary,
-                    fontStyle = FontStyle.Italic,
-                    fontWeight = FontWeight.Medium,
-                    background = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                  )
-                ) {
-                  append(transcript.partialText)
-                }
-              }
+              Text(
+                text = annotated,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 32.sp),
+                modifier = Modifier.fillMaxWidth().testTag("live_transcript_text"),
+              )
             }
-            Text(
-              text = annotated,
-              style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 32.sp),
-              modifier = Modifier
-                .fillMaxWidth()
-                .testTag("live_transcript_text"),
-            )
           } else {
-            // Editable when paused/stopped so the user can refine punctuation or wording
+            // Editable at all times when the microphone is stopped or paused.
+            // BasicTextField manages its own scrolling; avoid nesting it inside a
+            // vertically-scrollable parent, which can break focus/input on Android.
             BasicTextField(
               value = transcript.committedText,
               onValueChange = onManualTextChange,
@@ -321,9 +337,20 @@ fun HomeDictationScreen(
                 textAlign = if (activeLanguage.isRtl) TextAlign.Start else TextAlign.Left,
               ),
               cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-              modifier = Modifier
-                .fillMaxSize()
-                .testTag("editable_transcript_field"),
+              maxLines = Int.MAX_VALUE,
+              decorationBox = { innerTextField ->
+                Box {
+                  if (transcript.committedText.isBlank()) {
+                    Text(
+                      text = "اكتب النص هنا أو اضغط على الميكروفون للإملاء...",
+                      style = MaterialTheme.typography.bodyLarge,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    )
+                  }
+                  innerTextField()
+                }
+              },
+              modifier = Modifier.fillMaxSize().testTag("editable_transcript_field"),
             )
           }
         }
@@ -390,7 +417,7 @@ fun HomeDictationScreen(
       ) {
         Icon(Icons.Rounded.Stop, contentDescription = null)
         Spacer(modifier = Modifier.width(4.dp))
-        Text("إيقاف")
+        Text("إيقاف وحفظ")
       }
     }
   }

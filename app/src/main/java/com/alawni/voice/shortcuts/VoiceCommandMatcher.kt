@@ -45,7 +45,14 @@ object VoiceCommandMatcher {
 
     var bestMatch: CommandMatchResult? = null
 
-    for (shortcut in shortcuts) {
+    val expandedShortcuts = shortcuts.flatMap { shortcut ->
+      shortcut.phrase.split(Regex("[,;|\\n]+"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { alias -> shortcut.copy(phrase = alias) }
+    }
+
+    for (shortcut in expandedShortcuts) {
       val targetClean = normalize(shortcut.phrase)
       if (targetClean.isBlank()) continue
       val targetStripped = stripCommandPrefix(targetClean)
@@ -79,6 +86,17 @@ object VoiceCommandMatcher {
     }
 
     return bestMatch
+  }
+
+  /** Exact standalone commands that leave the foreground app and return to the launcher. */
+  fun isCloseCommand(spokenText: String): Boolean {
+    val normalized = normalize(spokenText)
+    return normalized in setOf(
+      "close", "close app", "close this app", "close application",
+      "exit", "exit app", "go home", "home", "back",
+      "اغلق", "أغلق", "اغلق التطبيق", "أغلق التطبيق",
+      "اقفل", "اقفل التطبيق", "اخرج", "خروج",
+    )
   }
 
   internal fun normalize(raw: String): String {
