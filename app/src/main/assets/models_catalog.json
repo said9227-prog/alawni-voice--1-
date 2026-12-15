@@ -1,5 +1,5 @@
 {
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "vadDependency": {
     "id": "silero-vad-v4",
     "name": "Silero VAD",
@@ -14,7 +14,9 @@
       "name": "FastConformer العربي الفائق (NVIDIA NeMo - موصى به)",
       "englishName": "NVIDIA Arabic FastConformer Hybrid Large (INT8)",
       "engineType": "NEMO_TRANSDUCER_VAD",
-      "supportedLanguages": ["ar"],
+      "supportedLanguages": [
+        "ar"
+      ],
       "primaryLanguage": "ar",
       "downloadUrl": "https://huggingface.co/vladadu/stt-ar-fastconformer-sherpa-onnx/resolve/main/encoder.int8.onnx",
       "archiveFileName": "fastconformer-ar-msa-int8",
@@ -29,7 +31,12 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": true,
-      "requiredRoles": ["encoder", "decoder", "joiner", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "joiner",
+        "tokens"
+      ],
       "sourceRepo": "vladadu/stt-ar-fastconformer-sherpa-onnx",
       "files": [
         {
@@ -67,7 +74,9 @@
       "name": "FastConformer اللهجة الخليجية والسعودية (SADA22)",
       "englishName": "Arabic FastConformer Gulf Fine-tune (INT8)",
       "engineType": "NEMO_TRANSDUCER_VAD",
-      "supportedLanguages": ["ar"],
+      "supportedLanguages": [
+        "ar"
+      ],
       "primaryLanguage": "ar",
       "downloadUrl": "https://huggingface.co/vladadu/stt-ar-fastconformer-gulf-sherpa-onnx/resolve/main/encoder.int8.onnx",
       "archiveFileName": "fastconformer-ar-gulf-int8",
@@ -82,7 +91,12 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "joiner", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "joiner",
+        "tokens"
+      ],
       "sourceRepo": "vladadu/stt-ar-fastconformer-gulf-sherpa-onnx",
       "files": [
         {
@@ -120,7 +134,11 @@
       "name": "Whisper Large-v3 Turbo العربي الشامل (كل اللهجات)",
       "englishName": "Whisper Large-v3-Turbo Arabic Dialectal v2 (INT8)",
       "engineType": "WHISPER_VAD",
-      "supportedLanguages": ["ar", "en", "id"],
+      "supportedLanguages": [
+        "ar",
+        "en",
+        "id"
+      ],
       "primaryLanguage": "ar",
       "downloadUrl": "https://huggingface.co/dmouayad/sherpa-onnx-whisper-large-v3-turbo-arabic-dialectal-v2/resolve/main/encoder.int8.onnx",
       "archiveFileName": "whisper-large-v3-turbo-ar-dialectal-v2",
@@ -135,7 +153,11 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "tokens"
+      ],
       "sourceRepo": "dmouayad/sherpa-onnx-whisper-large-v3-turbo-arabic-dialectal-v2",
       "files": [
         {
@@ -166,7 +188,11 @@
       "name": "Zipformer البث الفوري (العربية + الإنجليزية + الإندونيسية)",
       "englishName": "Streaming Zipformer AR/EN/ID Multilingual (INT8)",
       "engineType": "ZIPFORMER_ONLINE",
-      "supportedLanguages": ["ar", "en", "id"],
+      "supportedLanguages": [
+        "ar",
+        "en",
+        "id"
+      ],
       "primaryLanguage": "ar",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10.tar.bz2",
       "archiveFileName": "sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10.tar.bz2",
@@ -181,7 +207,12 @@
       "expectedSha256": "b2365f521a4e68cef277d37add05e05688e087ebfd93435d53740125a96b24b0",
       "requiresVad": false,
       "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "joiner", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "joiner",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     },
     {
@@ -189,7 +220,11 @@
       "name": "Meta Omnilingual 300M (متعدد اللغات سريع)",
       "englishName": "Meta Omnilingual ASR 300M v2 CTC (INT8)",
       "engineType": "OMNILINGUAL_CTC_VAD",
-      "supportedLanguages": ["ar", "en", "id"],
+      "supportedLanguages": [
+        "ar",
+        "en",
+        "id"
+      ],
       "primaryLanguage": "ar",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2",
       "archiveFileName": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2",
@@ -204,7 +239,10 @@
       "expectedSha256": "951b32409aade32bd525310bb39e9666773ba3fc611a39e817f620936d76c631",
       "requiresVad": true,
       "recommended": false,
-      "requiredRoles": ["model", "tokens"],
+      "requiredRoles": [
+        "model",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     },
     {
@@ -212,7 +250,11 @@
       "name": "Whisper Small (متعدد اللغات متوازن)",
       "englishName": "Whisper Small Multilingual (INT8)",
       "engineType": "WHISPER_VAD",
-      "supportedLanguages": ["ar", "en", "id"],
+      "supportedLanguages": [
+        "ar",
+        "en",
+        "id"
+      ],
       "primaryLanguage": "id",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2",
       "archiveFileName": "sherpa-onnx-whisper-small.tar.bz2",
@@ -227,7 +269,11 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     },
     {
@@ -235,7 +281,9 @@
       "name": "NVIDIA Parakeet 110M EN الدقيق والسريع (موصى به للإنجليزية)",
       "englishName": "NVIDIA Parakeet TDT-CTC 110M English 36k-hr (INT8)",
       "engineType": "NEMO_CTC_VAD",
-      "supportedLanguages": ["en"],
+      "supportedLanguages": [
+        "en"
+      ],
       "primaryLanguage": "en",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2",
       "archiveFileName": "sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2",
@@ -250,7 +298,10 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": true,
-      "requiredRoles": ["model", "tokens"],
+      "requiredRoles": [
+        "model",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     },
     {
@@ -258,7 +309,9 @@
       "name": "NVIDIA Parakeet TDT 0.6B v2 EN (الأدق عالمياً للإنجليزية)",
       "englishName": "NVIDIA Parakeet TDT 0.6B v2 English (INT8)",
       "engineType": "NEMO_TRANSDUCER_VAD",
-      "supportedLanguages": ["en"],
+      "supportedLanguages": [
+        "en"
+      ],
       "primaryLanguage": "en",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
       "archiveFileName": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
@@ -273,15 +326,22 @@
       "expectedSha256": null,
       "requiresVad": true,
       "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "joiner", "tokens"],
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "joiner",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     },
     {
       "id": "zipformer-streaming-en-2023",
-      "name": "Zipformer Streaming EN Pro (بث حي للإنجليزية)",
-      "englishName": "Streaming Zipformer English 2023-06",
+      "name": "Zipformer English Streaming INT8 (موصى به للعدسة العائمة)",
+      "englishName": "Sherpa-ONNX Streaming Zipformer English 2023-06-26 INT8",
       "engineType": "ZIPFORMER_ONLINE",
-      "supportedLanguages": ["en"],
+      "supportedLanguages": [
+        "en"
+      ],
       "primaryLanguage": "en",
       "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2",
       "archiveFileName": "sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2",
@@ -290,13 +350,18 @@
       "estimatedRamMb": 260,
       "qualityRating": 5,
       "speedRating": 5,
-      "qualityLabelAr": "دقة فائقة وبث فوري للإنجليزية",
-      "speedLabelAr": "سريع جداً",
-      "descriptionAr": "أعلى جودة بث حي للإملاء الإنجليزي المتواصل كلمة بكلمة بزمن استجابة منخفض.",
+      "qualityLabelAr": "تعرف مباشر متخصص للإنجليزية",
+      "speedLabelAr": "بث مباشر سريع",
+      "descriptionAr": "نموذج إنجليزي مستقل للبث المباشر كلمة بكلمة من Sherpa-ONNX. يدعم INT8 للـ encoder وjoiner ويستخدم CPU. يعمل دون إنترنت بعد تنزيل الحزمة. الدقة الفعلية تعتمد على اللهجة والضوضاء وجودة الميكروفون.",
       "expectedSha256": null,
       "requiresVad": false,
-      "recommended": false,
-      "requiredRoles": ["encoder", "decoder", "joiner", "tokens"],
+      "recommended": true,
+      "requiredRoles": [
+        "encoder",
+        "decoder",
+        "joiner",
+        "tokens"
+      ],
       "sourceRepo": "k2-fsa/sherpa-onnx"
     }
   ]
