@@ -574,15 +574,6 @@ class FloatingVoiceCommandService : Service() {
     val currentSettings = app.settingsRepository.settingsFlow.first()
     val ecoAutoRelease = currentSettings.ecoFloatingAutoRelease
     val shortcuts = app.voiceShortcutRepository.getAllShortcuts()
-    if (shortcuts.isEmpty()) {
-      showTransientStatus(
-        title = "أضف اختصارات من تبويب الأوامر أولاً",
-        dotColor = "#FDE047",
-        durationMs = 2600L,
-      )
-      return
-    }
-
     val engine = app.speechEngineManager
     if (engine.micStatus.value == MicStatus.LISTENING) {
       engine.stopListening()
@@ -672,6 +663,12 @@ class FloatingVoiceCommandService : Service() {
 
           val candidates = listOf(snapshot.fullText, snapshot.partialText).filter { it.isNotBlank() }
           for (text in candidates) {
+            if (VoiceCommandMatcher.isCloseCommand(text)) {
+              if (commandResolved.compareAndSet(false, true)) {
+                serviceScope.launch { completeWithCloseCommand(app, ecoAutoRelease) }
+              }
+              break
+            }
             val match = VoiceCommandMatcher.match(text, shortcuts)
             if (match != null && (match.score >= 0.90 || snapshot.committedText.isNotBlank())) {
               if (commandResolved.compareAndSet(false, true)) {
@@ -729,6 +726,12 @@ class FloatingVoiceCommandService : Service() {
         return
       }
 
+      if (VoiceCommandMatcher.isCloseCommand(finalText)) {
+        commandResolved.set(true)
+        completeWithCloseCommand(app, ecoAutoRelease)
+        return
+      }
+
       val finalMatch = VoiceCommandMatcher.match(finalText, shortcuts)
       if (finalMatch != null) {
         commandResolved.set(true)
@@ -759,6 +762,32 @@ class FloatingVoiceCommandService : Service() {
         scheduleIdleDim()
       }
     }
+  }
+
+  /**
+   * Android does not allow ordinary apps to force-stop another app. This safe
+   * close action leaves the foreground app and returns the user to the launcher.
+   */
+  private suspend fun completeWithCloseCommand(
+    app: AlawniVoiceApplication,
+    ecoAutoRelease: Boolean,
+  ) {
+    audioMeterJob?.cancel()
+    audioMeterJob = null
+    app.speechEngineManager.stopListening()
+    app.speechEngineManager.clearTranscript()
+    if (ecoAutoRelease) app.speechEngineManager.unloadEngine()
+    setOrbVisual(OrbVisualState.SUCCESS)
+    val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+      addCategory(Intent.CATEGORY_HOME)
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching { startActivity(homeIntent) }
+    showTransientStatus(
+      title = "تم الخروج من التطبيق الحالي إلى الشاشة الرئيسية",
+      dotColor = "#10B981",
+      durationMs = 2200L,
+    )
   }
 
   private suspend fun completeWithMatch(
