@@ -530,6 +530,7 @@ class ModelDownloadManager(
       return
     }
 
+    catalogRepository.saveArchiveToDownloads(partFile, spec.archiveFileName)
     partFile.delete()
     val totalDisk = catalogRepository.calculateInstallDiskSize(spec.id)
     updateState(
