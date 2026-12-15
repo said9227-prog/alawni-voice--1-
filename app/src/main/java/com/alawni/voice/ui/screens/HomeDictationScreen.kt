@@ -417,7 +417,7 @@ fun HomeDictationScreen(
       ) {
         Icon(Icons.Rounded.Stop, contentDescription = null)
         Spacer(modifier = Modifier.width(4.dp))
-        Text("إيقاف")
+        Text("إيقاف وحفظ")
       }
     }
   }
