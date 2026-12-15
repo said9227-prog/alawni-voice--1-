@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -175,6 +176,19 @@ class AlawniMainViewModel(application: Application) : AndroidViewModel(applicati
     val models = _catalogModels.value.filter { it.id in installedIds && it.supports(language.code) }
     return models.firstOrNull { it.recommended }?.id
       ?: models.maxByOrNull { it.qualityRating }?.id
+  }
+
+  fun importModelPackage(uri: Uri) {
+    viewModelScope.launch {
+      val result = downloadManager.importPackage(uri)
+      result.onSuccess { modelId ->
+        downloadManager.refreshAllStates()
+        _uiMessage.value = "تم استيراد الحزمة والتحقق منها بنجاح: $modelId"
+      }.onFailure { error ->
+        _uiMessage.value = error.message ?: "تعذر استيراد الحزمة"
+        downloadManager.refreshAllStates()
+      }
+    }
   }
 
   fun startOrResumeDownload(modelId: String) {
