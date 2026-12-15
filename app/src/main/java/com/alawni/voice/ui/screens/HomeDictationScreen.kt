@@ -30,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -148,6 +149,7 @@ fun HomeDictationScreen(
             FilterChip(
               selected = selected,
               onClick = { onSelectLanguage(lang) },
+              enabled = engineLoadState != EngineLoadState.LOADING,
               label = {
                 Text(
                   text = lang.displayNameAr,
@@ -164,6 +166,31 @@ fun HomeDictationScreen(
                 .testTag("lang_chip_${lang.code}"),
             )
           }
+        }
+      }
+    }
+
+    if (engineLoadState == EngineLoadState.LOADING) {
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(14.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = "يرجى الانتظار… جارٍ تجهيز نموذج اللغة والتحقق من تحميله",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+          )
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          Text(
+            text = "لا تغلق التطبيق ولا تبدّل اللغة حتى يكتمل التحميل.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
