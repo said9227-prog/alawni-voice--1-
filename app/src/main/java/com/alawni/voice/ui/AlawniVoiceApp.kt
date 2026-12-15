@@ -170,6 +170,12 @@ fun AlawniVoiceApp(
     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
   }
 
+  val importModelPackageLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.OpenDocument(),
+  ) { uri ->
+    if (uri != null) viewModel.importModelPackage(uri)
+  }
+
   val notificationLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.RequestPermission(),
   ) { granted ->
@@ -525,6 +531,7 @@ fun AlawniVoiceApp(
                   onDelete = viewModel::deleteModel,
                   onRedownload = viewModel::redownloadModel,
                   onSetDefaultAndActivate = viewModel::setDefaultAndActivateModel,
+                  onImportPackage = { importModelPackageLauncher.launch(arrayOf("*/*")) },
                 )
               }
 
