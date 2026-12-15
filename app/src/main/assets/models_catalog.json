@@ -10,37 +10,6 @@
   },
   "models": [
     {
-      "id": "zipformer-english-streaming-int8-2023-06-26",
-      "name": "Zipformer English Streaming INT8 (متخصص للإنجليزية)",
-      "englishName": "Sherpa-ONNX Streaming Zipformer English 2023-06-26 INT8",
-      "engineType": "ZIPFORMER_ONLINE",
-      "supportedLanguages": [
-        "en"
-      ],
-      "primaryLanguage": "en",
-      "downloadUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2",
-      "archiveFileName": "sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2",
-      "extractedDirName": "sherpa-onnx-streaming-zipformer-en-2023-06-26",
-      "downloadSizeBytes": 72000000,
-      "estimatedRamMb": 260,
-      "qualityRating": 4,
-      "speedRating": 5,
-      "qualityLabelAr": "تعرف مباشر متخصص للإنجليزية مع نماذج INT8",
-      "speedLabelAr": "سريع وخفيف نسبياً على المعالج",
-      "descriptionAr": "نموذج إنجليزي مستقل للبث المباشر كلمة بكلمة من Sherpa-ONNX. يستخدم encoder وjoiner بنسخة INT8 مع decoder وBPE، ويعمل محلياً دون إنترنت. قد تختلف الدقة حسب اللهجة والضوضاء وجودة الميكروفون.",
-      "expectedSha256": null,
-      "requiresVad": false,
-      "recommended": true,
-      "requiredRoles": [
-        "encoder",
-        "decoder",
-        "joiner",
-        "tokens"
-      ],
-      "files": [],
-      "sourceRepo": "k2-fsa/sherpa-onnx"
-    },
-    {
       "id": "fastconformer-ar-msa-int8",
       "name": "FastConformer العربي الفائق (NVIDIA NeMo - موصى به)",
       "englishName": "NVIDIA Arabic FastConformer Hybrid Large (INT8)",
@@ -367,8 +336,8 @@
     },
     {
       "id": "zipformer-streaming-en-2023",
-      "name": "Zipformer Streaming EN Pro (بث حي للإنجليزية)",
-      "englishName": "Streaming Zipformer English 2023-06",
+      "name": "Zipformer English Streaming INT8 (موصى به للعدسة العائمة)",
+      "englishName": "Sherpa-ONNX Streaming Zipformer English 2023-06-26 INT8",
       "engineType": "ZIPFORMER_ONLINE",
       "supportedLanguages": [
         "en"
@@ -381,12 +350,12 @@
       "estimatedRamMb": 260,
       "qualityRating": 5,
       "speedRating": 5,
-      "qualityLabelAr": "دقة فائقة وبث فوري للإنجليزية",
-      "speedLabelAr": "سريع جداً",
-      "descriptionAr": "أعلى جودة بث حي للإملاء الإنجليزي المتواصل كلمة بكلمة بزمن استجابة منخفض.",
+      "qualityLabelAr": "تعرف مباشر متخصص للإنجليزية",
+      "speedLabelAr": "بث مباشر سريع",
+      "descriptionAr": "نموذج إنجليزي مستقل للبث المباشر كلمة بكلمة من Sherpa-ONNX. يدعم INT8 للـ encoder وjoiner ويستخدم CPU. يعمل دون إنترنت بعد تنزيل الحزمة. الدقة الفعلية تعتمد على اللهجة والضوضاء وجودة الميكروفون.",
       "expectedSha256": null,
       "requiresVad": false,
-      "recommended": false,
+      "recommended": true,
       "requiredRoles": [
         "encoder",
         "decoder",
