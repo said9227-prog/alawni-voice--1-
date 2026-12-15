@@ -321,14 +321,27 @@ class AlawniMainViewModel(application: Application) : AndroidViewModel(applicati
     viewModelScope.launch {
       val sessionResult = speechEngine.stopListening()
       VoiceRecognitionService.stop(app)
-      if (saveToHistory && sessionResult != null) {
-        historyRepo.saveTranscription(
-          text = sessionResult.text,
-          languageCode = sessionResult.languageCode,
-          durationMs = sessionResult.durationMs,
-          modelName = sessionResult.modelName,
-        )
-        _uiMessage.value = "تم حفظ النص في السجل"
+
+      // The editor may contain manually typed or corrected text even when no
+      // recording session is active. Save the visible text on explicit user action.
+      if (saveToHistory) {
+        val currentTranscript = speechEngine.transcript.value
+        val textToSave = sessionResult?.text?.takeIf { it.isNotBlank() }
+          ?: currentTranscript.fullText
+        val languageCode = sessionResult?.languageCode ?: activeLanguage.value.code
+        val durationMs = sessionResult?.durationMs ?: 0L
+        val modelName = sessionResult?.modelName ?: activeModel.value?.name.orEmpty()
+        if (textToSave.isNotBlank()) {
+          historyRepo.saveTranscription(
+            text = textToSave,
+            languageCode = languageCode,
+            durationMs = durationMs,
+            modelName = modelName,
+          )
+          _uiMessage.value = "تم حفظ النص في السجل"
+        } else {
+          _uiMessage.value = "لا يوجد نص لحفظه"
+        }
       }
     }
   }
