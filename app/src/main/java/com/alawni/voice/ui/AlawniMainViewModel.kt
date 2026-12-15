@@ -243,7 +243,12 @@ class AlawniMainViewModel(application: Application) : AndroidViewModel(applicati
         .keys
 
       val currentActive = speechEngine.activeModel.value
+      // Prefer the dedicated English streaming model when English is selected.
+      // Keep the currently active compatible model for other languages to avoid unnecessary reloads.
+      val dedicatedEnglishId = "zipformer-english-streaming-int8-2023-06-26"
       val targetModelId = when {
+        language == SupportedLanguage.ENGLISH && dedicatedEnglishId in installedIds ->
+          dedicatedEnglishId
         currentActive != null && currentActive.id in installedIds && currentActive.supports(language.code) ->
           currentActive.id
         else -> pickBestInstalledModelForLanguage(installedIds, language)
